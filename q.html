@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GESTIÓN DE TIEMPO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000000;
+            min-height: 100vh;
+            color: #fff;
+            position: relative;
+            padding-left: 220px; /* Espacio para el sidebar de café */
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.8);
+        }
+
+        .nav-menu {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .nav-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            font-weight: bold;
+            box-shadow: 0 4px 0 #cc5555;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #cc5555;
+        }
+
+        .nav-btn.active {
+            background: #4ecdc4;
+            box-shadow: 0 4px 0 #3ba99c;
+        }
+
+        .activity-section {
+            display: none;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            text-align: center;
+        }
+
+        .activity-section.active {
+            display: block;
+        }
+
+        .activity-title {
+            font-size: 2em;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8);
+        }
+
+        .gif-container {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 30px;
+            border: 4px solid #fff;
+            border-radius: 15px;
+            background: #111;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .pixel-gif {
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        .timer-display {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 30px 0;
+            text-shadow: 3px 3px 0px rgba(0, 0, 0, 0.8);
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .control-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+
+        .start-btn {
+            background: #51cf66;
+            color: white;
+            box-shadow: 0 4px 0 #40a052;
+        }
+
+        .stop-btn {
+            background: #ff6b6b;
+            color: white;
+            box-shadow: 0 4px 0 #cc5555;
+        }
+
+        .reset-btn {
+            background: #ffd93d;
+            color: #333;
+            box-shadow: 0 4px 0 #ccb133;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .control-btn:active {
+            transform: translateY(0);
+        }
+
+        .activity-log {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .log-date {
+            color: #ffd93d;
+            font-weight: bold;
+        }
+
+        .log-duration {
+            color: #51cf66;
+            font-weight: bold;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 10px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #ffd93d;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        /* ===== SIDEBAR DE CAFÉ ===== */
+        .coffee-sidebar {
+            position: fixed;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(139, 69, 19, 0.9);
+            border: 3px solid #8B4513;
+            border-radius: 0 15px 15px 0;
+            padding: 20px;
+            width: 200px;
+            z-index: 1000;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .coffee-title-sidebar {
+            font-size: 1.3em;
+            text-align: center;
+            margin-bottom: 15px;
+            color: #F4A460;
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8);
+        }
+
+        .coffee-gif-sidebar {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 15px;
+            border: 2px solid #D2691E;
+            border-radius: 10px;
+            background: #000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .coffee-counter-display-sidebar {
+            font-size: 2.5em;
+            font-weight: bold;
+            text-align: center;
+            color: #FFD700;
+            margin: 10px 0;
+            text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.8);
+        }
+
+        .coffee-ml-sidebar {
+            font-size: 1.1em;
+            text-align: center;
+            color: #F4A460;
+            margin-bottom: 15px;
+        }
+
+        .coffee-controls-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .coffee-btn-sidebar {
+            padding: 8px 16px;
+            font-size: 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .add-coffee-btn-sidebar {
+            background: #D2691E;
+            color: white;
+            box-shadow: 0 2px 0 #A0522D;
+        }
+
+        .reset-coffee-btn-sidebar {
+            background: #CD853F;
+            color: white;
+            box-shadow: 0 2px 0 #8B4513;
+            font-size: 12px;
+        }
+
+        .coffee-btn-sidebar:hover {
+            transform: translateY(-1px);
+        }
+
+        .coffee-btn-sidebar:active {
+            transform: translateY(0);
+        }
+
+        /* BOTÓN BORRAR HISTORIAL */
+        .clear-history-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: 0 2px 0 #cc3a45;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .clear-history-btn:hover {
+            background: #ff3838;
+            transform: translateY(-1px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            body {
+                padding-left: 0; /* Quitar espacio en móviles */
+            }
+
+            .coffee-sidebar {
+                position: relative;
+                width: 100%;
+                transform: none;
+                top: auto;
+                left: auto;
+                border-radius: 15px;
+                margin-bottom: 20px;
+            }
+
+            .nav-menu {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .timer-display {
+                font-size: 3em;
+            }
+
+            .timer-controls {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .clear-history-btn {
+                bottom: 10px;
+                right: 10px;
+                padding: 8px 12px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== SIDEBAR DE CAFÉ FIJO ===== -->
+    <div class="coffee-sidebar">
+        <h3 class="coffee-title-sidebar">☕ CAFÉ</h3>
+        <div class="coffee-gif-sidebar">
+            <img id="coffee-gif-sidebar" class="pixel-gif" src="GIF_CAFE_ANIMADO.gif" alt="Café animado">
+        </div>
+        <div class="coffee-counter-display-sidebar" id="coffee-count-sidebar">0</div>
+        <div class="coffee-ml-sidebar" id="coffee-ml-sidebar">0 ml</div>
+        <div class="coffee-controls-sidebar">
+            <button class="coffee-btn-sidebar add-coffee-btn-sidebar" onclick="addCoffee()">+1 TAZA</button>
+            <button class="coffee-btn-sidebar reset-coffee-btn-sidebar" onclick="resetCoffee()">REINICIAR</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>🕹️ GESTIÓN DE TIEMPO 🕹️</h1>
+            <p>Registra tu tiempo de actividades con estilo 8 bits</p>
+        </div>
+
+        <div class="nav-menu">
+            <button class="nav-btn active" onclick="showSection('reading')">📚 LEER</button>
+            <button class="nav-btn" onclick="showSection('studying')">📖 ESTUDIAR</button>
+            <button class="nav-btn" onclick="showSection('playing')">🎮 JUGAR</button>
+        </div>
+
+        <!-- Sección Leer -->
+        <div id="reading" class="activity-section active">
+            <h2 class="activity-title">📚 TIEMPO DE LECTURA 📚</h2>
+            <div class="gif-container">
+                <img id="reading-gif" class="pixel-gif" src="GIF_LECTURA_ESTATICO.gif" alt="Libro cerrado">
+            </div>
+            <div class="timer-display" id="reading-timer">00:00:00</div>
+            <div class="timer-controls">
+                <button class="control-btn start-btn" onclick="startTimer('reading')">INICIAR</button>
+                <button class="control-btn stop-btn" onclick="stopTimer('reading')">PARAR</button>
+                <button class="control-btn reset-btn" onclick="resetTimer('reading')">REINICIAR</button>
+            </div>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="reading-sessions">0</div>
+                    <div class="stat-label">Sesiones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="reading-total">00:00</div>
+                    <div class="stat-label">Tiempo Total</div>
+                </div>
+            </div>
+            <div class="activity-log">
+                <h3>📋 Registro de Lectura</h3>
+                <div id="reading-log"></div>
+            </div>
+        </div>
+
+        <!-- Sección Estudiar -->
+        <div id="studying" class="activity-section">
+            <h2 class="activity-title">📖 TIEMPO DE ESTUDIO 📖</h2>
+            <div class="gif-container">
+                <img id="studying-gif" class="pixel-gif" src="GIF_ESTUDIO_ESTATICO.gif" alt="Materiales de estudio">
+            </div>
+            <div class="timer-display" id="studying-timer">00:00:00</div>
+            <div class="timer-controls">
+                <button class="control-btn start-btn" onclick="startTimer('studying')">INICIAR</button>
+                <button class="control-btn stop-btn" onclick="stopTimer('studying')">PARAR</button>
+                <button class="control-btn reset-btn" onclick="resetTimer('studying')">REINICIAR</button>
+            </div>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="studying-sessions">0</div>
+                    <div class="stat-label">Sesiones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="studying-total">00:00</div>
+                    <div class="stat-label">Tiempo Total</div>
+                </div>
+            </div>
+            <div class="activity-log">
+                <h3>📋 Registro de Estudio</h3>
+                <div id="studying-log"></div>
+            </div>
+        </div>
+
+        <!-- Sección Jugar -->
+        <div id="playing" class="activity-section">
+            <h2 class="activity-title">🎮 TIEMPO DE JUEGO 🎮</h2>
+            <div class="gif-container">
+                <img id="playing-gif" class="pixel-gif" src="GIF_JUEGO_ESTATICO.gif" alt="Consola de juegos">
+            </div>
+            <div class="timer-display" id="playing-timer">00:00:00</div>
+            <div class="timer-controls">
+                <button class="control-btn start-btn" onclick="startTimer('playing')">INICIAR</button>
+                <button class="control-btn stop-btn" onclick="stopTimer('playing')">PARAR</button>
+                <button class="control-btn reset-btn" onclick="resetTimer('playing')">REINICIAR</button>
+            </div>
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="playing-sessions">0</div>
+                    <div class="stat-label">Sesiones</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="playing-total">00:00</div>
+                    <div class="stat-label">Tiempo Total</div>
+                </div>
+            </div>
+            <div class="activity-log">
+                <h3>📋 Registro de Juego</h3>
+                <div id="playing-log"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTÓN BORRAR HISTORIAL -->
+    <button class="clear-history-btn" onclick="clearAllHistory()">🗑️ BORRAR HISTORIAL</button>
+
+    <script>
+        // Variables globales para temporizadores
+        let timers = {
+            reading: { seconds: 0, interval: null, isRunning: false },
+            studying: { seconds: 0, interval: null, isRunning: false },
+            playing: { seconds: 0, interval: null, isRunning: false }
+        };
+
+        // Variables para el contador de café
+        let coffeeCount = 0;
+        const ML_PER_CUP = 240;
+
+        // Nombres de archivos GIF
+        const gifFiles = {
+            reading: {
+                stopped: 'GIF_LECTURA_ESTATICO.gif',
+                running: 'GIF_LECTURA_ANIMADO.gif'
+            },
+            studying: {
+                stopped: 'GIF_ESTUDIO_ESTATICO.gif',
+                running: 'GIF_ESTUDIO_ANIMADO.gif'
+            },
+            playing: {
+                stopped: 'GIF_JUEGO_ESTATICO.gif',
+                running: 'GIF_JUEGO_ANIMADO.gif'
+            }
+        };
+
+        // ===== FUNCIONES DEL CONTADOR DE CAFÉ =====
+
+        // Cargar contador desde localStorage
+        function loadCoffeeCount() {
+            const saved = localStorage.getItem('coffee-count');
+            if (saved) {
+                coffeeCount = parseInt(saved);
+                updateCoffeeDisplay();
+            }
+        }
+
+        // Agregar una taza de café
+        function addCoffee() {
+            coffeeCount++;
+            localStorage.setItem('coffee-count', coffeeCount);
+            updateCoffeeDisplay();
+        }
+
+        // Reiniciar contador de café
+        function resetCoffee() {
+            if (confirm('¿Quieres reiniciar el contador de café?')) {
+                coffeeCount = 0;
+                localStorage.setItem('coffee-count', coffeeCount);
+                updateCoffeeDisplay();
+            }
+        }
+
+        // Actualizar display de café
+        function updateCoffeeDisplay() {
+            document.getElementById('coffee-count-sidebar').textContent = coffeeCount;
+            const totalMl = coffeeCount * ML_PER_CUP;
+            document.getElementById('coffee-ml-sidebar').textContent = `${totalMl} ml`;
+        }
+
+        // ===== FUNCIONES ORIGINALES (temporizadores) =====
+
+        // Función para cambiar entre secciones
+        function showSection(section) {
+            // Ocultar todas las secciones
+            document.querySelectorAll('.activity-section').forEach(sec => {
+                sec.classList.remove('active');
+            });
+            
+            // Remover active de todos los botones
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Mostrar sección seleccionada
+            document.getElementById(section).classList.add('active');
+            
+            // Activar botón correspondiente
+            event.target.classList.add('active');
+        }
+
+        // Función para formatear tiempo
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            
+            return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Función para actualizar display del temporizador
+        function updateTimerDisplay(activity) {
+            const display = document.getElementById(`${activity}-timer`);
+            display.textContent = formatTime(timers[activity].seconds);
+        }
+
+        // Función para iniciar temporizador
+        function startTimer(activity) {
+            if (timers[activity].isRunning) return;
+            
+            timers[activity].isRunning = true;
+            
+            // Cambiar GIF a versión animada
+            const gifElement = document.getElementById(`${activity}-gif`);
+            gifElement.src = gifFiles[activity].running;
+            
+            timers[activity].interval = setInterval(() => {
+                timers[activity].seconds++;
+                updateTimerDisplay(activity);
+            }, 1000);
+        }
+
+        // Función para detener temporizador y registrar actividad
+        function stopTimer(activity) {
+            if (!timers[activity].isRunning) return;
+            
+            clearInterval(timers[activity].interval);
+            timers[activity].isRunning = false;
+            
+            // Cambiar GIF a versión detenida
+            const gifElement = document.getElementById(`${activity}-gif`);
+            gifElement.src = gifFiles[activity].stopped;
+            
+            // Registrar actividad
+            if (timers[activity].seconds > 0) {
+                logActivity(activity, timers[activity].seconds);
+                updateStats(activity);
+                timers[activity].seconds = 0;
+                updateTimerDisplay(activity);
+            }
+        }
+
+        // Función para reiniciar temporizador
+        function resetTimer(activity) {
+            clearInterval(timers[activity].interval);
+            timers[activity].isRunning = false;
+            timers[activity].seconds = 0;
+            updateTimerDisplay(activity);
+            
+            // Cambiar GIF a versión detenida
+            const gifElement = document.getElementById(`${activity}-gif`);
+            gifElement.src = gifFiles[activity].stopped;
+        }
+
+        // Función para registrar actividad
+        function logActivity(activity, duration) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('es-ES');
+            const timeStr = now.toLocaleTimeString('es-ES');
+            
+            const activityData = {
+                date: dateStr,
+                time: timeStr,
+                duration: duration,
+                timestamp: now.getTime()
+            };
+            
+            // Obtener registros existentes
+            let logs = JSON.parse(localStorage.getItem(`${activity}-logs`) || '[]');
+            logs.unshift(activityData); // Agregar al inicio
+            
+            // Limitar a últimos 20 registros
+            if (logs.length > 20) {
+                logs = logs.slice(0, 20);
+            }
+            
+            localStorage.setItem(`${activity}-logs`, JSON.stringify(logs));
+            
+            // Actualizar visualización
+            displayLogs(activity);
+        }
+
+        // Función para mostrar registros
+        function displayLogs(activity) {
+            const logs = JSON.parse(localStorage.getItem(`${activity}-logs`) || '[]');
+            const logContainer = document.getElementById(`${activity}-log`);
+            
+            logContainer.innerHTML = logs.map(log => {
+                const minutes = Math.floor(log.duration / 60);
+                const seconds = log.duration % 60;
+                const durationStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+                return `
+                    <div class="log-entry">
+                        <div>
+                            <div class="log-date">${log.date} ${log.time}</div>
+                        </div>
+                        <div class="log-duration">${durationStr}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Función para actualizar estadísticas
+        function updateStats(activity) {
+            const logs = JSON.parse(localStorage.getItem(`${activity}-logs`) || '[]');
+            
+            // Calcular estadísticas
+            const totalSessions = logs.length;
+            const totalMinutes = logs.reduce((sum, log) => sum + log.duration, 0);
+            const totalHours = Math.floor(totalMinutes / 3600);
+            const remainingMinutes = Math.floor((totalMinutes % 3600) / 60);
+            
+            // Actualizar display
+            document.getElementById(`${activity}-sessions`).textContent = totalSessions;
+            document.getElementById(`${activity}-total`).textContent = 
+                `${totalHours.toString().padStart(2, '0')}:${remainingMinutes.toString().padStart(2, '0')}`;
+        }
+
+        // FUNCIÓN: Borrar todo el historial
+        function clearAllHistory() {
+            if (confirm('⚠️ ¿Estás seguro de que quieres borrar TODO el historial? Esta acción no se puede deshacer.')) {
+                // Borrar registros de todas las actividades
+                ['reading', 'studying', 'playing'].forEach(activity => {
+                    localStorage.removeItem(`${activity}-logs`);
+                    displayLogs(activity);
+                    updateStats(activity);
+                });
+                
+                // También borrar el contador de café
+                coffeeCount = 0;
+                localStorage.setItem('coffee-count', coffeeCount);
+                updateCoffeeDisplay();
+                
+                alert('✅ Historial y contador de café borrados completamente');
+            }
+        }
+
+        // Función de inicialización
+        function initializeApp() {
+            // Cargar contador de café
+            loadCoffeeCount();
+            
+            // Cargar registros y estadísticas para cada actividad
+            ['reading', 'studying', 'playing'].forEach(activity => {
+                displayLogs(activity);
+                updateStats(activity);
+            });
+        }
+
+        // Inicializar cuando el DOM esté listo
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        // Guardar estado antes de cerrar
+        window.addEventListener('beforeunload', () => {
+            ['reading', 'studying', 'playing'].forEach(activity => {
+                if (timers[activity].isRunning) {
+                    // Si hay un temporizador activo, guardar el tiempo actual
+                    localStorage.setItem(`${activity}-current-time`, timers[activity].seconds);
+                }
+            });
+        });
+
+        // Cargar estado al iniciar
+        window.addEventListener('load', () => {
+            ['reading', 'studying', 'playing'].forEach(activity => {
+                const savedTime = localStorage.getItem(`${activity}-current-time`);
+                if (savedTime) {
+                    timers[activity].seconds = parseInt(savedTime);
+                    updateTimerDisplay(activity);
+                    localStorage.removeItem(`${activity}-current-time`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
